@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Cocktail Interview</title>
+<style>
+  :root{
+    --bg:#141017; --bg2:#1d1721; --card:#231b28; --card2:#2b2131;
+    --gold:#d4a95c; --gold-dim:#8a713f; --cream:#f3e9d7; --muted:#a89a8c;
+    --accent:#b0413e; --green:#7da87b;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:radial-gradient(1200px 800px at 50% -10%, #241a2b 0%, var(--bg) 60%);
+    color:var(--cream); font-family:Georgia,'Times New Roman',serif;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:24px 16px 60px;
+  }
+  .wrap{width:100%; max-width:680px;}
+  header{text-align:center; margin-bottom:28px;}
+  .deco{color:var(--gold-dim); letter-spacing:6px; font-size:12px; text-transform:uppercase;}
+  h1{font-size:clamp(28px,6vw,44px); color:var(--gold); font-weight:normal;
+     letter-spacing:2px; margin:8px 0 6px; font-variant:small-caps;}
+  .tag{color:var(--muted); font-style:italic; font-size:15px;}
+  .rule{width:120px; height:1px; margin:16px auto 0;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+
+  .bar{height:4px; background:#332a3a; border-radius:2px; overflow:hidden; margin-bottom:26px;}
+  .bar i{display:block; height:100%; width:0;
+    background:linear-gradient(90deg,var(--gold-dim),var(--gold)); transition:width .4s ease;}
+
+  .card{background:linear-gradient(180deg,var(--card),var(--bg2));
+    border:1px solid #3a2f42; border-radius:14px; padding:30px 26px;
+    box-shadow:0 12px 40px rgba(0,0,0,.45); animation:fadein .35s ease;}
+  @keyframes fadein{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+  .qnum{color:var(--gold-dim); font-size:12px; letter-spacing:3px; text-transform:uppercase; margin-bottom:8px;}
+  .qtitle{font-size:24px; color:var(--cream); margin-bottom:6px;}
+  .qsub{color:var(--muted); font-size:14px; font-style:italic; margin-bottom:20px;}
+
+  .opts{display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px;}
+  .opt{background:var(--card2); border:1px solid #443850; border-radius:10px;
+    padding:14px 12px; cursor:pointer; text-align:left; color:var(--cream);
+    font-family:inherit; font-size:15px; display:flex; align-items:center; gap:10px;
+    transition:all .15s ease;}
+  .opt:hover{border-color:var(--gold-dim); transform:translateY(-1px);}
+  .opt.sel{border-color:var(--gold); background:#3a2d3f;
+    box-shadow:0 0 0 1px var(--gold) inset;}
+  .opt .e{font-size:20px;}
+  .opt small{display:block; color:var(--muted); font-size:12px; font-style:italic;}
+
+  .nav{display:flex; justify-content:space-between; align-items:center; margin-top:24px;}
+  .btn{font-family:inherit; font-size:15px; letter-spacing:1px; cursor:pointer;
+    border-radius:8px; padding:11px 26px; transition:all .15s ease;}
+  .btn.gold{background:var(--gold); color:#241a10; border:1px solid var(--gold); font-weight:bold;}
+  .btn.gold:hover{background:#e5bd72;}
+  .btn.gold:disabled{opacity:.35; cursor:not-allowed;}
+  .btn.ghost{background:none; border:1px solid #4a3e54; color:var(--muted);}
+  .btn.ghost:hover{border-color:var(--gold-dim); color:var(--cream);}
+  .hint{color:var(--muted); font-size:12px; font-style:italic;}
+
+  /* results */
+  .rhead{text-align:center; margin-bottom:22px;}
+  .rhead h2{color:var(--gold); font-size:26px; font-variant:small-caps; letter-spacing:2px; font-weight:normal;}
+  .rhead p{color:var(--muted); font-style:italic; font-size:14px; margin-top:4px;}
+  .drink{background:linear-gradient(180deg,var(--card),var(--bg2)); border:1px solid #3a2f42;
+    border-radius:14px; padding:24px; margin-bottom:18px; animation:fadein .4s ease;}
+  .drink.first{border-color:var(--gold-dim); box-shadow:0 0 30px rgba(212,169,92,.12);}
+  .dtop{display:flex; justify-content:space-between; align-items:flex-start; gap:12px;}
+  .rank{font-size:11px; letter-spacing:3px; color:var(--gold-dim); text-transform:uppercase;}
+  .dname{font-size:26px; color:var(--gold); margin:2px 0 4px;}
+  .glass{font-size:34px;}
+  .match{text-align:center; min-width:74px;}
+  .match b{display:block; font-size:22px; color:var(--cream);}
+  .match span{font-size:10px; letter-spacing:2px; color:var(--muted); text-transform:uppercase;}
+  .ddesc{color:var(--muted); font-style:italic; font-size:14px; margin:8px 0 14px;}
+  .why{background:rgba(212,169,92,.08); border-left:2px solid var(--gold-dim);
+    padding:10px 14px; font-size:13.5px; color:var(--cream); margin-bottom:16px; border-radius:0 8px 8px 0;}
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  @media(max-width:540px){.cols{grid-template-columns:1fr;}}
+  .cols h4{color:var(--gold-dim); font-size:12px; letter-spacing:2px; text-transform:uppercase; margin-bottom:8px;}
+  .cols ul{list-style:none;}
+  .cols li{font-size:14px; padding:3px 0; border-bottom:1px dotted #3a3040;}
+  .cols p{font-size:14px; line-height:1.55; color:#d8ccbc;}
+  .garnish{margin-top:10px; font-size:13px; color:var(--muted); font-style:italic;}
+  .ractions{display:flex; gap:12px; justify-content:center; margin-top:8px; flex-wrap:wrap;}
+  footer{margin-top:34px; color:#6d6072; font-size:12px; font-style:italic; text-align:center;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="deco">✦ &nbsp;Est. Tonight&nbsp; ✦</div>
+    <h1>The Cocktail Interview</h1>
+    <div class="tag">Answer five questions. Meet your drink.</div>
+    <div class="rule"></div>
+  </header>
+
+  <div class="bar" id="bar"><i></i></div>
+  <div id="stage"></div>
+  <footer>Please enjoy responsibly. Share this page with friends &amp; family — everyone gets their own pour.</footer>
+</div>
+
+<script>
+/* ============ DRINK DATABASE ============
+ s: base spirits | f: flavor tags | st: strength 0-3 | sw: sweetness 1-3 | sv: serve style */
+const DRINKS = [
+ // ---- GIN ----
+ {n:"Gin & Tonic", gl:"🍸", s:["gin"], f:["citrus","herbal","fresh"], st:1, sw:1, sv:"tall",
+  d:"The evergreen highball — crisp, botanical, endlessly refreshing.",
+  i:["2 oz gin","4 oz tonic water","Lime wedge"],
+  m:"Fill a highball glass with ice, add gin, top with tonic and stir once.", g:"Lime wedge"},
+ {n:"Negroni", gl:"🥃", s:["gin"], f:["bitter","herbal"], st:3, sw:1, sv:"rocks",
+  d:"Equal parts gin, Campari and sweet vermouth — bittersweet Italian perfection.",
+  i:["1 oz gin","1 oz Campari","1 oz sweet vermouth"],
+  m:"Stir all ingredients with ice, strain over a large cube.", g:"Orange peel"},
+ {n:"Dry Martini", gl:"🍸", s:["gin"], f:["herbal","savory"], st:3, sw:1, sv:"up",
+  d:"The icon. Cold, bracing, and elegant as a tuxedo.",
+  i:["2.5 oz gin","0.5 oz dry vermouth"],
+  m:"Stir with ice until very cold, strain into a chilled coupe.", g:"Lemon twist or olive"},
+ {n:"Tom Collins", gl:"🥂", s:["gin"], f:["citrus","fresh","sweet"], st:1, sw:2, sv:"tall",
+  d:"Gin lemonade with bubbles — sunshine in a glass.",
+  i:["2 oz gin","1 oz lemon juice","0.5 oz simple syrup","Soda water"],
+  m:"Shake gin, lemon and syrup with ice; strain into an ice-filled collins glass, top with soda.", g:"Lemon wheel & cherry"},
+ {n:"Aviation", gl:"🍸", s:["gin"], f:["floral","citrus"], st:2, sw:2, sv:"up",
+  d:"Violet-hued and lightly floral — a pre-Prohibition beauty.",
+  i:["2 oz gin","0.5 oz maraschino liqueur","0.25 oz crème de violette","0.75 oz lemon juice"],
+  m:"Shake with ice and strain into a chilled coupe.", g:"Brandied cherry"},
+ {n:"French 75", gl:"🥂", s:["gin"], f:["citrus","fresh","sweet"], st:2, sw:2, sv:"up",
+  d:"Gin and Champagne conspiring — celebratory with a kick.",
+  i:["1 oz gin","0.5 oz lemon juice","0.5 oz simple syrup","2 oz Champagne"],
+  m:"Shake gin, lemon and syrup; strain into a flute and top with Champagne.", g:"Lemon twist"},
+ {n:"Bee's Knees", gl:"🍸", s:["gin"], f:["citrus","sweet","floral"], st:2, sw:3, sv:"up",
+  d:"Honey, lemon and gin — Prohibition-era charm.",
+  i:["2 oz gin","0.75 oz lemon juice","0.75 oz honey syrup"],
+  m:"Shake with ice and strain into a chilled coupe.", g:"Lemon twist"},
+ {n:"Last Word", gl:"🍸", s:["gin"], f:["herbal","citrus","bitter"], st:3, sw:2, sv:"up",
+  d:"Equal parts of four bold things — herbal, tart and unforgettable.",
+  i:["0.75 oz gin","0.75 oz green Chartreuse","0.75 oz maraschino liqueur","0.75 oz lime juice"],
+  m:"Shake hard with ice, double-strain into a coupe.", g:"Brandied cherry"},
+ {n:"Clover Club", gl:"🍸", s:["gin"], f:["fruity","floral","creamy"], st:2, sw:2, sv:"up",
+  d:"Raspberry, lemon and silky egg-white foam — pretty and precise.",
+  i:["1.5 oz gin","0.5 oz raspberry syrup","0.5 oz lemon juice","1 egg white"],
+  m:"Dry shake, then shake with ice; strain into a coupe.", g:"Fresh raspberries"},
+ {n:"Bramble", gl:"🥃", s:["gin"], f:["fruity","citrus"], st:2, sw:2, sv:"rocks",
+  d:"Gin sour under a blackberry cascade over crushed ice.",
+  i:["2 oz gin","1 oz lemon juice","0.5 oz simple syrup","0.5 oz crème de mûre"],
+  m:"Shake gin, lemon, syrup; strain over crushed ice, drizzle crème de mûre.", g:"Blackberries & lemon"},
+ {n:"Southside", gl:"🍸", s:["gin"], f:["herbal","fresh","citrus"], st:2, sw:2, sv:"up",
+  d:"A gin mojito in a coupe — minty and cool.",
+  i:["2 oz gin","1 oz lime juice","0.75 oz simple syrup","8 mint leaves"],
+  m:"Shake all with ice, double-strain into a chilled coupe.", g:"Mint leaf"},
+ // ---- VODKA ----
+ {n:"Moscow Mule", gl:"🥃", s:["vodka"], f:["spicy","citrus","fresh"], st:1, sw:2, sv:"tall",
+  d:"Ginger heat, lime snap, copper-mug cool.",
+  i:["2 oz vodka","0.5 oz lime juice","4 oz ginger beer"],
+  m:"Build over ice in a copper mug or highball, stir gently.", g:"Lime wedge & mint"},
+ {n:"Espresso Martini", gl:"🍸", s:["vodka"], f:["bitter","creamy","sweet"], st:2, sw:2, sv:"up",
+  d:"Cold coffee with intent — velvet foam and a caffeinated wink.",
+  i:["1.5 oz vodka","1 oz espresso","0.75 oz coffee liqueur","0.25 oz simple syrup"],
+  m:"Shake very hard with ice, strain into a chilled coupe.", g:"Three coffee beans"},
+ {n:"Cosmopolitan", gl:"🍸", s:["vodka"], f:["fruity","citrus"], st:2, sw:2, sv:"up",
+  d:"Cranberry blush, citrus edge — the 90s never looked so good.",
+  i:["1.5 oz citron vodka","1 oz cranberry juice","0.5 oz Cointreau","0.5 oz lime juice"],
+  m:"Shake with ice, strain into a chilled coupe.", g:"Orange twist"},
+ {n:"Bloody Mary", gl:"🥃", s:["vodka"], f:["savory","spicy"], st:1, sw:1, sv:"tall",
+  d:"Brunch's savory monument — tomato, spice and everything nice.",
+  i:["2 oz vodka","4 oz tomato juice","0.5 oz lemon juice","Worcestershire, hot sauce, salt & pepper"],
+  m:"Roll all ingredients with ice between two glasses; serve over fresh ice.", g:"Celery stalk & olive"},
+ {n:"White Russian", gl:"🥃", s:["vodka"], f:["creamy","sweet","bitter"], st:2, sw:3, sv:"rocks",
+  d:"Coffee liqueur and cream — dessert that abides.",
+  i:["2 oz vodka","1 oz coffee liqueur","1 oz heavy cream"],
+  m:"Build vodka and coffee liqueur over ice, float cream on top.", g:"None needed"},
+ {n:"Sea Breeze", gl:"🥂", s:["vodka"], f:["fruity","citrus","fresh"], st:1, sw:2, sv:"tall",
+  d:"Cranberry and grapefruit — beach-day easy.",
+  i:["1.5 oz vodka","3 oz cranberry juice","1.5 oz grapefruit juice"],
+  m:"Build over ice in a highball glass and stir.", g:"Lime wedge"},
+ {n:"Lemon Drop", gl:"🍸", s:["vodka"], f:["citrus","sweet"], st:2, sw:3, sv:"up",
+  d:"Sweet-tart lemon candy, all grown up.",
+  i:["2 oz vodka","0.75 oz lemon juice","0.75 oz simple syrup","0.5 oz triple sec"],
+  m:"Shake with ice, strain into a sugar-rimmed coupe.", g:"Sugar rim & lemon twist"},
+ // ---- RUM ----
+ {n:"Mojito", gl:"🥂", s:["rum"], f:["fresh","herbal","citrus"], st:1, sw:2, sv:"tall",
+  d:"Mint, lime and soda over crushed ice — Havana's gift to hot days.",
+  i:["2 oz white rum","1 oz lime juice","0.75 oz simple syrup","8 mint leaves","Soda water"],
+  m:"Gently muddle mint with syrup, add rum and lime, fill with crushed ice, top with soda.", g:"Mint bouquet"},
+ {n:"Daiquiri", gl:"🍸", s:["rum"], f:["citrus","fresh"], st:2, sw:2, sv:"up",
+  d:"Rum, lime, sugar — three ingredients, zero flaws.",
+  i:["2 oz white rum","1 oz lime juice","0.75 oz simple syrup"],
+  m:"Shake hard with ice, strain into a chilled coupe.", g:"Lime wheel"},
+ {n:"Piña Colada", gl:"🍹", s:["rum"], f:["fruity","creamy","sweet"], st:1, sw:3, sv:"tall",
+  d:"Pineapple and coconut cream — a vacation you can drink.",
+  i:["2 oz rum","1.5 oz coconut cream","1.5 oz pineapple juice"],
+  m:"Blend with ice until smooth; pour into a hurricane glass.", g:"Pineapple wedge & cherry"},
+ {n:"Dark 'n' Stormy", gl:"🥃", s:["rum"], f:["spicy","sweet"], st:2, sw:2, sv:"tall",
+  d:"Dark rum thundering over ginger beer.",
+  i:["2 oz dark rum","0.5 oz lime juice","4 oz ginger beer"],
+  m:"Build ginger beer and lime over ice, float dark rum on top.", g:"Lime wedge"},
+ {n:"Mai Tai", gl:"🍹", s:["rum"], f:["fruity","citrus","sweet"], st:3, sw:2, sv:"rocks",
+  d:"The tiki king — rum, orgeat and lime in full regalia.",
+  i:["1 oz aged rum","1 oz dark rum","0.5 oz orange curaçao","0.5 oz orgeat","0.75 oz lime juice"],
+  m:"Shake with crushed ice and pour unstrained into a rocks glass.", g:"Mint & spent lime shell"},
+ {n:"Painkiller", gl:"🍹", s:["rum"], f:["fruity","creamy","sweet"], st:2, sw:3, sv:"tall",
+  d:"Piña Colada's richer cousin, dusted with nutmeg.",
+  i:["2 oz navy rum","4 oz pineapple juice","1 oz orange juice","1 oz coconut cream"],
+  m:"Shake with ice, pour over crushed ice.", g:"Grated nutmeg"},
+ // ---- TEQUILA / MEZCAL ----
+ {n:"Margarita", gl:"🍸", s:["tequila"], f:["citrus","fresh"], st:2, sw:2, sv:"rocks",
+  d:"Tequila, lime and orange liqueur — the people's champion.",
+  i:["2 oz blanco tequila","1 oz lime juice","0.75 oz Cointreau","0.25 oz agave syrup"],
+  m:"Shake with ice, strain over fresh ice in a salt-rimmed rocks glass.", g:"Salt rim & lime wheel"},
+ {n:"Paloma", gl:"🥂", s:["tequila"], f:["citrus","fresh","fruity"], st:1, sw:2, sv:"tall",
+  d:"Grapefruit soda and tequila — Mexico's easygoing favorite.",
+  i:["2 oz blanco tequila","0.5 oz lime juice","4 oz grapefruit soda","Pinch of salt"],
+  m:"Build over ice in a highball glass and stir.", g:"Grapefruit wedge"},
+ {n:"Tequila Sunrise", gl:"🍹", s:["tequila"], f:["fruity","sweet"], st:1, sw:3, sv:"tall",
+  d:"Orange juice with a grenadine sunrise at the bottom.",
+  i:["2 oz tequila","4 oz orange juice","0.5 oz grenadine"],
+  m:"Build tequila and OJ over ice; sink grenadine slowly.", g:"Orange slice & cherry"},
+ {n:"Ranch Water", gl:"🥂", s:["tequila"], f:["fresh","citrus"], st:1, sw:1, sv:"tall",
+  d:"Tequila, lime, sparkling water — West Texas minimalism.",
+  i:["2 oz blanco tequila","0.75 oz lime juice","Topo Chico or sparkling water"],
+  m:"Build over ice in a highball, top with sparkling water.", g:"Lime wedge"},
+ {n:"Mezcal Margarita", gl:"🥃", s:["tequila"], f:["smoky","citrus"], st:2, sw:2, sv:"rocks",
+  d:"The margarita, but with a campfire whisper.",
+  i:["2 oz mezcal","1 oz lime juice","0.75 oz Cointreau","0.25 oz agave syrup"],
+  m:"Shake with ice, strain over fresh ice.", g:"Chili-salt rim"},
+ {n:"Oaxaca Old Fashioned", gl:"🥃", s:["tequila"], f:["smoky","sweet","bitter"], st:3, sw:2, sv:"rocks",
+  d:"Tequila and mezcal stirred down with agave — smoke and spice.",
+  i:["1.5 oz reposado tequila","0.5 oz mezcal","1 tsp agave syrup","2 dashes mole or Angostura bitters"],
+  m:"Stir with ice, strain over a large cube.", g:"Flamed orange peel"},
+ {n:"Spicy Margarita", gl:"🥃", s:["tequila"], f:["spicy","citrus"], st:2, sw:2, sv:"rocks",
+  d:"Jalapeño heat meets lime cool.",
+  i:["2 oz blanco tequila","1 oz lime juice","0.75 oz agave syrup","3 jalapeño slices"],
+  m:"Muddle jalapeño, shake all with ice, strain over fresh ice.", g:"Tajín rim & jalapeño"},
+ // ---- WHISKEY ----
+ {n:"Old Fashioned", gl:"🥃", s:["whiskey"], f:["sweet","bitter"], st:3, sw:2, sv:"rocks",
+  d:"Whiskey, sugar, bitters — the original cocktail, still undefeated.",
+  i:["2 oz bourbon or rye","1 sugar cube","2 dashes Angostura bitters","Splash of water"],
+  m:"Muddle sugar with bitters and water, add whiskey and a large cube, stir.", g:"Orange peel"},
+ {n:"Manhattan", gl:"🍸", s:["whiskey"], f:["sweet","bitter","herbal"], st:3, sw:2, sv:"up",
+  d:"Rye and sweet vermouth — velvet with a spine.",
+  i:["2 oz rye whiskey","1 oz sweet vermouth","2 dashes Angostura bitters"],
+  m:"Stir with ice until cold, strain into a chilled coupe.", g:"Brandied cherry"},
+ {n:"Whiskey Sour", gl:"🥃", s:["whiskey"], f:["citrus","sweet","creamy"], st:2, sw:2, sv:"rocks",
+  d:"Bright lemon over bourbon warmth, silky if you add the egg white.",
+  i:["2 oz bourbon","0.75 oz lemon juice","0.75 oz simple syrup","Egg white (optional)"],
+  m:"Dry shake (if using egg white), shake with ice, strain over fresh ice.", g:"Cherry & orange"},
+ {n:"Mint Julep", gl:"🥃", s:["whiskey"], f:["herbal","fresh","sweet"], st:3, sw:2, sv:"rocks",
+  d:"Bourbon and mint over a mountain of crushed ice.",
+  i:["2.5 oz bourbon","0.5 oz simple syrup","8 mint leaves"],
+  m:"Gently press mint with syrup, add bourbon and crushed ice, stir until frosty.", g:"Mint bouquet & powdered sugar"},
+ {n:"Boulevardier", gl:"🥃", s:["whiskey"], f:["bitter","sweet"], st:3, sw:2, sv:"rocks",
+  d:"A Negroni that swapped gin for bourbon and put on a smoking jacket.",
+  i:["1.25 oz bourbon","1 oz Campari","1 oz sweet vermouth"],
+  m:"Stir with ice, strain over a large cube.", g:"Orange peel"},
+ {n:"Penicillin", gl:"🥃", s:["whiskey"], f:["smoky","spicy","citrus"], st:2, sw:2, sv:"rocks",
+  d:"Honey-ginger scotch with an Islay float — modern classic, doctor's orders.",
+  i:["2 oz blended scotch","0.75 oz lemon juice","0.75 oz honey-ginger syrup","0.25 oz Islay scotch float"],
+  m:"Shake scotch, lemon, syrup; strain over ice, float the smoky scotch.", g:"Candied ginger"},
+ {n:"Sazerac", gl:"🥃", s:["whiskey"], f:["herbal","bitter","spicy"], st:3, sw:1, sv:"rocks",
+  d:"Rye and absinthe rinse — New Orleans in a glass, no ice.",
+  i:["2 oz rye whiskey","1 sugar cube","3 dashes Peychaud's bitters","Absinthe rinse"],
+  m:"Rinse a chilled glass with absinthe; stir rye, sugar, bitters with ice; strain in neat.", g:"Lemon peel (expressed)"},
+ {n:"Paper Plane", gl:"🍸", s:["whiskey"], f:["bitter","citrus","fruity"], st:2, sw:2, sv:"up",
+  d:"Equal parts bourbon, Aperol, amaro and lemon — perfectly balanced flight.",
+  i:["0.75 oz bourbon","0.75 oz Aperol","0.75 oz Amaro Nonino","0.75 oz lemon juice"],
+  m:"Shake with ice, strain into a chilled coupe.", g:"None needed"},
+ {n:"Gold Rush", gl:"🥃", s:["whiskey"], f:["sweet","citrus"], st:2, sw:3, sv:"rocks",
+  d:"A whiskey sour that struck honey.",
+  i:["2 oz bourbon","0.75 oz lemon juice","0.75 oz honey syrup"],
+  m:"Shake with ice, strain over a large cube.", g:"Lemon twist"},
+ // ---- BRANDY / OTHER ----
+ {n:"Sidecar", gl:"🍸", s:["brandy"], f:["citrus","sweet"], st:3, sw:2, sv:"up",
+  d:"Cognac dressed in lemon and orange — old-world glamour.",
+  i:["2 oz cognac","1 oz Cointreau","0.75 oz lemon juice"],
+  m:"Shake with ice, strain into a sugar-rimmed coupe.", g:"Sugar rim & orange twist"},
+ {n:"Brandy Alexander", gl:"🍸", s:["brandy"], f:["creamy","sweet"], st:2, sw:3, sv:"up",
+  d:"Cognac, crème de cacao and cream — dessert in black tie.",
+  i:["1.5 oz cognac","1 oz dark crème de cacao","1 oz heavy cream"],
+  m:"Shake with ice, strain into a chilled coupe.", g:"Grated nutmeg"},
+ {n:"Pisco Sour", gl:"🍸", s:["brandy"], f:["citrus","floral","creamy"], st:2, sw:2, sv:"up",
+  d:"Peru's frothy national treasure.",
+  i:["2 oz pisco","1 oz lime juice","0.75 oz simple syrup","1 egg white","Angostura bitters"],
+  m:"Dry shake, shake with ice, strain into a coupe; dot with bitters.", g:"Bitters art"},
+ {n:"Aperol Spritz", gl:"🥂", s:["aperitif"], f:["bitter","fruity","fresh"], st:1, sw:2, sv:"tall",
+  d:"Orange sunshine and prosecco bubbles — aperitivo hour, always.",
+  i:["3 oz prosecco","2 oz Aperol","1 oz soda water"],
+  m:"Build over ice in a large wine glass, stir gently.", g:"Orange slice"},
+ {n:"Americano", gl:"🥃", s:["aperitif"], f:["bitter","herbal","fresh"], st:1, sw:1, sv:"tall",
+  d:"Campari, vermouth and soda — the Negroni's lighter ancestor.",
+  i:["1.5 oz Campari","1.5 oz sweet vermouth","Soda water"],
+  m:"Build over ice in a highball, top with soda.", g:"Orange slice"},
+ {n:"Hugo Spritz", gl:"🥂", s:["aperitif"], f:["floral","fresh","sweet"], st:1, sw:2, sv:"tall",
+  d:"Elderflower, mint and prosecco — an alpine breeze.",
+  i:["3 oz prosecco","1 oz elderflower liqueur","Soda water","Mint sprig"],
+  m:"Build over ice in a wine glass, stir gently.", g:"Mint & lime"},
+ // ---- ZERO PROOF ----
+ {n:"Nojito", gl:"🥂", s:["none"], f:["fresh","herbal","citrus"], st:0, sw:2, sv:"tall",
+  d:"All the mint-lime magic of a mojito, none of the rum.",
+  i:["1 oz lime juice","0.75 oz simple syrup","10 mint leaves","Soda water"],
+  m:"Muddle mint gently with syrup, add lime and crushed ice, top with soda.", g:"Mint bouquet"},
+ {n:"Virgin Piña Colada", gl:"🍹", s:["none"], f:["fruity","creamy","sweet"], st:0, sw:3, sv:"tall",
+  d:"The tropics, zero proof.",
+  i:["2 oz coconut cream","3 oz pineapple juice","0.5 oz lime juice"],
+  m:"Blend with ice until smooth.", g:"Pineapple wedge"},
+ {n:"Cucumber-Mint Cooler", gl:"🥂", s:["none"], f:["fresh","herbal"], st:0, sw:1, sv:"tall",
+  d:"Spa water's ambitious cousin.",
+  i:["4 cucumber slices","6 mint leaves","0.75 oz lime juice","0.5 oz simple syrup","Soda water"],
+  m:"Muddle cucumber and mint, shake with lime and syrup, strain over ice, top with soda.", g:"Cucumber ribbon"},
+ {n:"Lavender Lemonade Fizz", gl:"🥂", s:["none"], f:["floral","citrus","sweet"], st:0, sw:2, sv:"tall",
+  d:"Lemonade drifting through a lavender field.",
+  i:["1 oz lemon juice","0.75 oz lavender syrup","Soda water"],
+  m:"Shake lemon and syrup with ice, strain over fresh ice, top with soda.", g:"Lavender sprig"},
+ {n:"Spicy Ginger Limeade", gl:"🥃", s:["none"], f:["spicy","citrus","fresh"], st:0, sw:2, sv:"tall",
+  d:"A mule that lost the vodka and kept the kick.",
+  i:["1 oz lime juice","0.5 oz honey syrup","4 oz ginger beer"],
+  m:"Build over ice, stir gently.", g:"Candied ginger & lime"},
+ {n:"Virgin Mary", gl:"🥃", s:["none"], f:["savory","spicy"], st:0, sw:1, sv:"tall",
+  d:"All the brunch swagger, none of the booze.",
+  i:["5 oz tomato juice","0.5 oz lemon juice","Worcestershire, hot sauce, salt & pepper"],
+  m:"Roll with ice between two glasses, serve over fresh ice.", g:"Celery & olives"},
+ {n:"Berry Shrub Spritz", gl:"🥂", s:["none"], f:["fruity","fresh"], st:0, sw:2, sv:"tall",
+  d:"Tart berry vinegar shrub lifted with bubbles.",
+  i:["1 oz berry shrub (or muddled berries + splash of vinegar)","0.5 oz simple syrup","Soda water"],
+  m:"Build over ice, top with soda, stir once.", g:"Fresh berries"},
+ {n:"Espresso Tonic", gl:"🥂", s:["none"], f:["bitter","fresh"], st:0, sw:1, sv:"tall",
+  d:"Espresso poured over tonic — strange, sparkling, brilliant.",
+  i:["1 shot espresso (chilled)","4 oz tonic water","Orange peel"],
+  m:"Fill glass with ice and tonic, slowly pour espresso over the top.", g:"Orange peel"},
+ // ---- EXPANSION: GIN ----
+ {n:"Corpse Reviver №2", gl:"🍸", s:["gin"], f:["citrus","herbal"], st:2, sw:2, sv:"up",
+  d:"Equal parts, absinthe whisper — the hangover cure that became a legend.",
+  i:["0.75 oz gin","0.75 oz Cointreau","0.75 oz Lillet Blanc","0.75 oz lemon juice","Absinthe rinse"],
+  m:"Rinse a coupe with absinthe; shake the rest with ice and strain in.", g:"Orange twist"},
+ {n:"Gin Basil Smash", gl:"🥃", s:["gin"], f:["herbal","fresh","citrus"], st:2, sw:2, sv:"rocks",
+  d:"A garden in a glass — basil-bright and vividly green.",
+  i:["2 oz gin","1 oz lemon juice","0.75 oz simple syrup","10 basil leaves"],
+  m:"Muddle basil, shake all hard with ice, double-strain over fresh ice.", g:"Basil sprig"},
+ {n:"Ramos Gin Fizz", gl:"🥂", s:["gin"], f:["creamy","floral","citrus"], st:2, sw:3, sv:"tall",
+  d:"Orange blossom, cream and a towering head of foam — worth the shake.",
+  i:["2 oz gin","0.5 oz lemon juice","0.5 oz lime juice","0.75 oz simple syrup","1 oz cream","1 egg white","3 drops orange blossom water","Soda water"],
+  m:"Dry shake long, shake with ice, strain into a collins glass, rest, then top with soda until the foam rises.", g:"Orange blossom foam"},
+ {n:"Vesper", gl:"🍸", s:["gin","vodka"], f:["herbal","bitter"], st:3, sw:1, sv:"up",
+  d:"Bond's own — gin, vodka and Lillet, shaken, of course.",
+  i:["2 oz gin","0.5 oz vodka","0.25 oz Lillet Blanc"],
+  m:"Shake with ice until very cold, strain into a chilled coupe.", g:"Lemon twist"},
+ {n:"Hanky Panky", gl:"🍸", s:["gin"], f:["bitter","herbal"], st:3, sw:2, sv:"up",
+  d:"A martini with a dash of Fernet mischief, invented at the Savoy.",
+  i:["1.5 oz gin","1.5 oz sweet vermouth","2 dashes Fernet-Branca"],
+  m:"Stir with ice, strain into a chilled coupe.", g:"Orange twist"},
+ {n:"Elderflower Collins", gl:"🥂", s:["gin"], f:["floral","citrus","fresh"], st:1, sw:2, sv:"tall",
+  d:"A Tom Collins that wandered into a flower shop.",
+  i:["1.5 oz gin","0.75 oz elderflower liqueur","0.75 oz lemon juice","Soda water"],
+  m:"Shake gin, elderflower and lemon; strain into an ice-filled collins glass, top with soda.", g:"Lemon wheel & mint"},
+ // ---- EXPANSION: VODKA ----
+ {n:"Black Russian", gl:"🥃", s:["vodka"], f:["bitter","sweet"], st:3, sw:2, sv:"rocks",
+  d:"The White Russian's brooding older sibling.",
+  i:["2 oz vodka","1 oz coffee liqueur"],
+  m:"Build over ice in a rocks glass, stir.", g:"None needed"},
+ {n:"Salty Dog", gl:"🥂", s:["vodka"], f:["citrus","fresh"], st:1, sw:1, sv:"tall",
+  d:"Grapefruit and a salted rim — tart, briny, bracing.",
+  i:["2 oz vodka","4 oz grapefruit juice","Pinch of salt"],
+  m:"Build over ice in a salt-rimmed highball, stir.", g:"Salt rim & grapefruit"},
+ {n:"Vodka Gimlet", gl:"🍸", s:["vodka"], f:["citrus","fresh"], st:2, sw:2, sv:"up",
+  d:"Clean lime snap over a neutral canvas.",
+  i:["2 oz vodka","0.75 oz lime juice","0.75 oz simple syrup"],
+  m:"Shake with ice, strain into a chilled coupe.", g:"Lime wheel"},
+ // ---- EXPANSION: RUM ----
+ {n:"Jungle Bird", gl:"🍹", s:["rum"], f:["bitter","fruity"], st:2, sw:2, sv:"rocks",
+  d:"Tiki meets Campari — pineapple with a bitter bite.",
+  i:["1.5 oz dark rum","0.75 oz Campari","1.5 oz pineapple juice","0.5 oz lime juice","0.5 oz simple syrup"],
+  m:"Shake with ice, strain over fresh ice.", g:"Pineapple fronds"},
+ {n:"Hurricane", gl:"🍹", s:["rum"], f:["fruity","sweet"], st:3, sw:3, sv:"tall",
+  d:"New Orleans in full carnival mode — two rums and passion fruit.",
+  i:["1 oz light rum","1 oz dark rum","1 oz passion fruit syrup","1 oz orange juice","0.5 oz lime juice","0.5 oz grenadine"],
+  m:"Shake with ice, pour into a hurricane glass over fresh ice.", g:"Orange slice & cherry"},
+ {n:"Hemingway Daiquiri", gl:"🍸", s:["rum"], f:["citrus","fresh"], st:2, sw:1, sv:"up",
+  d:"Papa's order: double the rum, hold the sugar, add grapefruit.",
+  i:["2 oz white rum","0.75 oz lime juice","0.5 oz grapefruit juice","0.5 oz maraschino liqueur"],
+  m:"Shake with ice, strain into a chilled coupe.", g:"Lime wheel"},
+ {n:"Caipirinha", gl:"🥃", s:["rum"], f:["citrus","fresh"], st:2, sw:2, sv:"rocks",
+  d:"Brazil's national cocktail — muddled lime and cachaça, nothing to hide behind.",
+  i:["2 oz cachaça","Half a lime, cut in wedges","2 tsp sugar"],
+  m:"Muddle lime and sugar in the glass, fill with ice, add cachaça, stir.", g:"Lime wedge"},
+ {n:"El Presidente", gl:"🍸", s:["rum"], f:["sweet","fruity","herbal"], st:3, sw:2, sv:"up",
+  d:"Havana's stately answer to the Manhattan.",
+  i:["1.5 oz aged rum","0.75 oz blanc vermouth","0.25 oz orange curaçao","1 tsp grenadine"],
+  m:"Stir with ice, strain into a chilled coupe.", g:"Orange twist"},
+ // ---- EXPANSION: TEQUILA / MEZCAL ----
+ {n:"Tommy's Margarita", gl:"🥃", s:["tequila"], f:["citrus","fresh"], st:2, sw:2, sv:"rocks",
+  d:"The margarita stripped to essentials — tequila, lime, agave.",
+  i:["2 oz blanco tequila","1 oz lime juice","0.5 oz agave syrup"],
+  m:"Shake with ice, strain over fresh ice.", g:"Lime wheel"},
+ {n:"El Diablo", gl:"🥂", s:["tequila"], f:["fruity","spicy"], st:1, sw:2, sv:"tall",
+  d:"Blackcurrant, ginger beer and tequila — devilishly drinkable.",
+  i:["1.5 oz tequila","0.5 oz crème de cassis","0.5 oz lime juice","Ginger beer"],
+  m:"Build over ice in a highball, top with ginger beer.", g:"Lime wedge"},
+ {n:"Mezcal Mule", gl:"🥃", s:["tequila"], f:["smoky","spicy","citrus"], st:1, sw:2, sv:"tall",
+  d:"A Moscow Mule that walked through a campfire.",
+  i:["2 oz mezcal","0.5 oz lime juice","4 oz ginger beer"],
+  m:"Build over ice in a mug or highball, stir gently.", g:"Lime & candied ginger"},
+ {n:"Cantarito", gl:"🥂", s:["tequila"], f:["citrus","fruity","fresh"], st:1, sw:2, sv:"tall",
+  d:"The Paloma's fiesta cousin, loaded with fresh citrus.",
+  i:["2 oz tequila","0.5 oz lime juice","0.5 oz lemon juice","1 oz orange juice","Grapefruit soda","Pinch of salt"],
+  m:"Build over ice in a clay cup or highball, top with grapefruit soda.", g:"Citrus wheels & salt"},
+ // ---- EXPANSION: WHISKEY ----
+ {n:"Whiskey Highball", gl:"🥂", s:["whiskey"], f:["fresh"], st:1, sw:1, sv:"tall",
+  d:"Whisky and soda, Japanese precision — crisp and endlessly refreshing.",
+  i:["2 oz whisky","5 oz chilled soda water"],
+  m:"Fill a highball with ice, add whisky, stir, top gently with soda.", g:"Lemon peel (optional)"},
+ {n:"New York Sour", gl:"🥃", s:["whiskey"], f:["citrus","fruity"], st:2, sw:2, sv:"rocks",
+  d:"A whiskey sour wearing a red-wine cape.",
+  i:["2 oz rye or bourbon","0.75 oz lemon juice","0.75 oz simple syrup","0.5 oz dry red wine float"],
+  m:"Shake whiskey, lemon, syrup; strain over ice, float wine over a spoon.", g:"Wine float"},
+ {n:"Vieux Carré", gl:"🥃", s:["whiskey","brandy"], f:["herbal","sweet","bitter"], st:3, sw:2, sv:"rocks",
+  d:"Rye, cognac and Bénédictine — the French Quarter, stirred.",
+  i:["0.75 oz rye whiskey","0.75 oz cognac","0.75 oz sweet vermouth","1 tsp Bénédictine","Dash each Peychaud's & Angostura"],
+  m:"Stir with ice, strain over a large cube.", g:"Lemon twist"},
+ {n:"Rob Roy", gl:"🍸", s:["whiskey"], f:["sweet","bitter"], st:3, sw:2, sv:"up",
+  d:"A Manhattan in a kilt.",
+  i:["2 oz scotch","1 oz sweet vermouth","2 dashes Angostura bitters"],
+  m:"Stir with ice, strain into a chilled coupe.", g:"Brandied cherry"},
+ {n:"Whiskey Ginger", gl:"🥂", s:["whiskey"], f:["spicy","fresh","sweet"], st:1, sw:2, sv:"tall",
+  d:"The easygoing porch-sipper that never fails.",
+  i:["2 oz whiskey","4 oz ginger ale","Squeeze of lime"],
+  m:"Build over ice in a highball, stir once.", g:"Lime wedge"},
+ // ---- EXPANSION: BRANDY & APERITIF ----
+ {n:"Jack Rose", gl:"🍸", s:["brandy"], f:["fruity","citrus"], st:2, sw:2, sv:"up",
+  d:"Applejack blushing with grenadine — an American classic reborn.",
+  i:["2 oz apple brandy","0.75 oz lime juice","0.5 oz grenadine"],
+  m:"Shake with ice, strain into a chilled coupe.", g:"Apple slice"},
+ {n:"French Connection", gl:"🥃", s:["brandy"], f:["sweet","creamy"], st:3, sw:3, sv:"rocks",
+  d:"Cognac and amaretto — two ingredients, pure fireside warmth.",
+  i:["1.5 oz cognac","1.5 oz amaretto"],
+  m:"Build over ice in a rocks glass, stir gently.", g:"None needed"},
+ {n:"Champagne Cocktail", gl:"🥂", s:["aperitif","brandy"], f:["sweet","fresh","bitter"], st:1, sw:2, sv:"up",
+  d:"A bitters-soaked sugar cube fizzing at the bottom of your flute.",
+  i:["1 sugar cube","3 dashes Angostura bitters","0.5 oz cognac (optional)","Champagne"],
+  m:"Drop the soaked cube in a flute, add cognac, top slowly with Champagne.", g:"Lemon twist"},
+ {n:"Negroni Sbagliato", gl:"🥂", s:["aperitif"], f:["bitter","fresh","fruity"], st:1, sw:2, sv:"rocks",
+  d:"The 'mistaken' Negroni — prosecco where the gin should be.",
+  i:["1 oz Campari","1 oz sweet vermouth","1 oz prosecco"],
+  m:"Build over ice in a rocks glass, top with prosecco, stir once.", g:"Orange slice"},
+ {n:"Kir Royale", gl:"🥂", s:["aperitif"], f:["fruity","sweet"], st:1, sw:2, sv:"up",
+  d:"Blackcurrant silk under Champagne bubbles.",
+  i:["0.5 oz crème de cassis","5 oz Champagne or crémant"],
+  m:"Pour cassis into a flute, top slowly with Champagne.", g:"None needed"},
+ {n:"Sherry Cobbler", gl:"🥂", s:["aperitif"], f:["fruity","fresh"], st:1, sw:2, sv:"tall",
+  d:"The Victorian ice-and-straw sensation — nutty sherry over crushed ice and fruit.",
+  i:["3 oz amontillado sherry","0.5 oz simple syrup","2 orange slices","Seasonal berries"],
+  m:"Gently muddle orange with syrup, add sherry, shake briefly, pour over crushed ice.", g:"Berries & mint"},
+ {n:"Bicicletta", gl:"🥂", s:["aperitif"], f:["bitter","fresh"], st:1, sw:1, sv:"tall",
+  d:"Campari and white wine with soda — what Italians actually drink at 6pm.",
+  i:["1.5 oz Campari","3 oz dry white wine","Soda water"],
+  m:"Build over ice in a wine glass, top with soda.", g:"Orange slice"},
+ // ---- EXPANSION: ZERO PROOF ----
+ {n:"Shirley Temple", gl:"🍹", s:["none"], f:["fruity","sweet"], st:0, sw:3, sv:"tall",
+  d:"Grenadine sparkle and a cherry on top — pure nostalgia.",
+  i:["4 oz ginger ale","0.5 oz grenadine","Splash of lime"],
+  m:"Build over ice in a highball, stir once.", g:"Two cherries, always"},
+ {n:"Hibiscus Cooler", gl:"🥂", s:["none"], f:["floral","fruity"], st:0, sw:2, sv:"tall",
+  d:"Ruby-red hibiscus tea, tart and gorgeous.",
+  i:["4 oz chilled hibiscus tea","0.5 oz lime juice","0.5 oz honey syrup","Soda water"],
+  m:"Shake tea, lime and honey with ice; strain over fresh ice, top with soda.", g:"Lime wheel & flower"},
+ {n:"Smoked Rosemary Lemonade", gl:"🥃", s:["none"], f:["smoky","herbal","citrus"], st:0, sw:2, sv:"tall",
+  d:"Torched rosemary gives lemonade a campfire soul.",
+  i:["1.5 oz lemon juice","1 oz rosemary syrup","Soda water","1 rosemary sprig, briefly torched"],
+  m:"Shake lemon and syrup, strain over ice, top with soda, crown with the smoking sprig.", g:"Charred rosemary"},
+ {n:"Virgin Paloma", gl:"🥂", s:["none"], f:["citrus","fruity","fresh"], st:0, sw:2, sv:"tall",
+  d:"Grapefruit soda, lime and salt — no tequila needed to feel the sunshine.",
+  i:["3 oz grapefruit juice","0.5 oz lime juice","Grapefruit soda","Pinch of salt"],
+  m:"Build over ice in a salt-rimmed highball, top with soda.", g:"Grapefruit wedge"}
+];
+
+/* ============ QUIZ ============ */
+const FLAVOR_LABELS = {fruity:"fruity", citrus:"citrusy", floral:"floral", herbal:"herbal",
+  fresh:"fresh", sweet:"sweet", bitter:"bitter", savory:"savory", smoky:"smoky", spicy:"spicy", creamy:"creamy"};
+
+const STEPS = [
+ {key:"spirits", title:"What's your poison?", sub:"Pick everything you're in the mood for — or roll the dice.", multi:true,
+  opts:[
+   {v:"gin", l:"Gin", e:"🌿"}, {v:"vodka", l:"Vodka", e:"🧊"}, {v:"rum", l:"Rum", e:"🏝️"},
+   {v:"tequila", l:"Tequila / Mezcal", e:"🌵"}, {v:"whiskey", l:"Whiskey", e:"🥃"},
+   {v:"brandy", l:"Brandy / Cognac", e:"🍇"}, {v:"aperitif", l:"Aperitif / Low-proof", e:"🍊"},
+   {v:"none", l:"No alcohol", e:"🚫"}, {v:"any", l:"Surprise me", e:"🎲", solo:true}
+  ]},
+ {key:"flavors", title:"What flavors are calling you?", sub:"Choose up to four.", multi:true, max:4,
+  opts:[
+   {v:"fruity", l:"Fruity", e:"🍓"}, {v:"citrus", l:"Citrusy", e:"🍋"}, {v:"fresh", l:"Fresh & crisp", e:"🌊"},
+   {v:"floral", l:"Floral", e:"🌸"}, {v:"herbal", l:"Herbal / minty", e:"🌱"}, {v:"sweet", l:"Sweet", e:"🍯"},
+   {v:"bitter", l:"Bitter", e:"🍫"}, {v:"savory", l:"Savory", e:"🫒"}, {v:"smoky", l:"Smoky", e:"💨"},
+   {v:"spicy", l:"Spicy", e:"🔥"}, {v:"creamy", l:"Creamy / rich", e:"🥥"}
+  ]},
+ {key:"strength", title:"How strong should it hit?", sub:"Be honest — the bartender won't judge.", multi:false,
+  opts:[
+   {v:1, l:"Light & easy", e:"🪶", sub2:"Sessionable, refreshing"},
+   {v:2, l:"Balanced", e:"⚖️", sub2:"Present but polite"},
+   {v:3, l:"Strong & spirit-forward", e:"💪", sub2:"The liquor is the point"}
+  ]},
+ {key:"sweet", title:"Where do you land on sweetness?", sub:"", multi:false,
+  opts:[
+   {v:1, l:"Dry & tart", e:"🍋", sub2:"Keep the sugar away"},
+   {v:2, l:"Balanced", e:"🎯", sub2:"A little of both"},
+   {v:3, l:"On the sweeter side", e:"🍬", sub2:"Treat yourself"}
+  ]},
+ {key:"serve", title:"How do you like it served?", sub:"", multi:false,
+  opts:[
+   {v:"tall", l:"Tall & refreshing", e:"🥂", sub2:"Highball, bubbles, big ice"},
+   {v:"rocks", l:"Short, on the rocks", e:"🧊", sub2:"A serious glass"},
+   {v:"up", l:"Elegant, straight up", e:"🍸", sub2:"Coupe or martini glass"},
+   {v:"any", l:"No preference", e:"🤷", sub2:"Dealer's choice"}
+  ]}
+];
+
+let step = 0;
+const answers = {spirits:[], flavors:[], strength:null, sweet:null, serve:null};
+const stage = document.getElementById("stage");
+const barFill = document.querySelector("#bar i");
+
+function activeSteps(){
+  // skip strength question if only "none" selected
+  const onlyMocktail = answers.spirits.length && answers.spirits.every(s=>s==="none");
+  return STEPS.filter(s=>!(s.key==="strength" && onlyMocktail));
+}
+
+function render(){
+  const steps = activeSteps();
+  if(step >= steps.length){ return showResults(); }
+  const s = steps[step];
+  barFill.style.width = (step/steps.length*100) + "%";
+  const cur = s.multi ? answers[s.key] : [answers[s.key]];
+  stage.innerHTML = `
+   <div class="card">
+    <div class="qnum">Question ${step+1} of ${steps.length}</div>
+    <div class="qtitle">${s.title}</div>
+    ${s.sub?`<div class="qsub">${s.sub}</div>`:""}
+    <div class="opts">
+     ${s.opts.map(o=>`
+      <button class="opt ${cur.includes(o.v)?"sel":""}" data-v="${o.v}">
+       <span class="e">${o.e}</span><span>${o.l}${o.sub2?`<small>${o.sub2}</small>`:""}</span>
+      </button>`).join("")}
+    </div>
+    <div class="nav">
+     <button class="btn ghost" id="back" ${step===0?"style='visibility:hidden'":""}>← Back</button>
+     <span class="hint">${s.multi?"Select all that apply":""}</span>
+     <button class="btn gold" id="next" disabled>${step===steps.length-1?"Pour it! 🍸":"Next →"}</button>
+    </div>
+   </div>`;
+  const nextBtn = document.getElementById("next");
+  const refresh = ()=>{ nextBtn.disabled = s.multi ? answers[s.key].length===0 : answers[s.key]===null; };
+  refresh();
+  stage.querySelectorAll(".opt").forEach(btn=>{
+    btn.onclick = ()=>{
+      let v = btn.dataset.v;
+      if(s.key==="strength"||s.key==="sweet") v = Number(v);
+      if(s.multi){
+        const arr = answers[s.key];
+        const opt = s.opts.find(o=>String(o.v)===String(v));
+        if(arr.includes(v)){ answers[s.key] = arr.filter(x=>x!==v); }
+        else{
+          if(opt.solo){ answers[s.key] = [v]; }
+          else{
+            answers[s.key] = arr.filter(x=>!(s.opts.find(o=>o.v===x)||{}).solo);
+            if(!s.max || answers[s.key].length < s.max) answers[s.key].push(v);
+          }
+        }
+        stage.querySelectorAll(".opt").forEach(b=>{
+          b.classList.toggle("sel", answers[s.key].map(String).includes(b.dataset.v));
+        });
+      } else {
+        answers[s.key] = v;
+        stage.querySelectorAll(".opt").forEach(b=>b.classList.toggle("sel", b===btn));
+      }
+      refresh();
+    };
+  });
+  document.getElementById("back").onclick = ()=>{ step--; render(); };
+  nextBtn.onclick = ()=>{ step++; render(); };
+}
+
+/* ============ SCORING ============ */
+function score(d){
+  const a = answers;
+  const wantNone = a.spirits.includes("none");
+  const wantAny = a.spirits.includes("any");
+  const isMock = d.st===0;
+
+  // hard filters
+  if(isMock && !wantNone) return null;                     // only show mocktails if asked
+  if(!isMock && wantNone && a.spirits.length===1) return null; // only mocktails if that's all they chose
+  if(!isMock && !wantAny && !wantNone && !d.s.some(x=>a.spirits.includes(x))) return null;
+  if(!isMock && !wantAny && wantNone && a.spirits.length>1 && !d.s.some(x=>a.spirits.includes(x))) return null;
+
+  let pts = 0, max = 0, why = [];
+
+  // spirit
+  max += 30;
+  if(wantAny){ pts += 30; }
+  else if(isMock){ pts += 30; why.push("it's a proper zero-proof drink, not an afterthought"); }
+  else { pts += 30; why.push(`it's built on ${d.s[0]==="aperitif"?"a light aperitif base":d.s[0]}, just like you asked`); }
+
+  // flavors
+  const fmax = Math.min(a.flavors.length, 4) * 15;
+  max += fmax;
+  const hits = a.flavors.filter(f=>d.f.includes(f));
+  pts += Math.min(hits.length * 15, fmax);
+  if(hits.length) why.push(`it hits your ${hits.map(h=>FLAVOR_LABELS[h]).join(", ")} note${hits.length>1?"s":""}`);
+
+  // strength (skip for mocktails / when unanswered)
+  if(a.strength!==null && !isMock){
+    max += 15;
+    const diff = Math.abs(d.st - a.strength);
+    pts += Math.max(0, 15 - diff*8);
+    if(diff===0) why.push(a.strength===3?"it's satisfyingly spirit-forward":a.strength===1?"it keeps things light and easy":"the strength is right where you want it");
+  }
+
+  // sweetness
+  max += 12;
+  const sdiff = Math.abs(d.sw - a.sweet);
+  pts += Math.max(0, 12 - sdiff*6);
+
+  // serve style
+  if(a.serve && a.serve!=="any"){
+    max += 10;
+    if(d.sv===a.serve){
+      pts += 10;
+      why.push(a.serve==="tall"?"it comes tall and refreshing":a.serve==="up"?"it's served elegantly straight up":"it sits proudly on the rocks");
+    }
+  }
+
+  return {pct: Math.round(pts/max*100), why};
+}
+
+function showResults(){
+  barFill.style.width = "100%";
+  const scored = DRINKS.map(d=>({d, r:score(d)})).filter(x=>x.r)
+    .sort((a,b)=>b.r.pct-a.r.pct || Math.random()-0.5)
+    .slice(0,3);
+
+  const ranks = ["Your Perfect Match","Runner-Up","Worth a Sip"];
+  stage.innerHTML = `
+   <div class="rhead">
+    <h2>The Bartender Recommends</h2>
+    <p>Based on your interview, here's what's coming across the bar.</p>
+   </div>
+   ${scored.map((x,i)=>`
+    <div class="drink ${i===0?"first":""}" style="animation-delay:${i*0.12}s">
+     <div class="dtop">
+      <div>
+       <div class="rank">№ ${i+1} · ${ranks[i]}</div>
+       <div class="dname">${x.d.gl} ${x.d.n}</div>
+      </div>
+      <div class="match"><b>${x.r.pct}%</b><span>match</span></div>
+     </div>
+     <div class="ddesc">${x.d.d}</div>
+     ${x.r.why.length?`<div class="why"><b>Why it fits:</b> ${x.r.why.join("; ")}.</div>`:""}
+     <div class="cols">
+      <div><h4>Ingredients</h4><ul>${x.d.i.map(g=>`<li>${g}</li>`).join("")}</ul></div>
+      <div><h4>How to make it</h4><p>${x.d.m}</p><div class="garnish">Garnish: ${x.d.g}</div></div>
+     </div>
+    </div>`).join("")}
+   <div class="ractions">
+    <button class="btn gold" id="again">Interview me again</button>
+    <button class="btn ghost" id="copy">Copy my result</button>
+   </div>`;
+
+  document.getElementById("again").onclick = ()=>{
+    step = 0;
+    answers.spirits=[]; answers.flavors=[]; answers.strength=null; answers.sweet=null; answers.serve=null;
+    render(); window.scrollTo({top:0, behavior:"smooth"});
+  };
+  document.getElementById("copy").onclick = (e)=>{
+    const t = scored.map((x,i)=>`${i+1}. ${x.d.n} (${x.r.pct}% match) — ${x.d.i.join(", ")}`).join("\n");
+    navigator.clipboard.writeText("🍸 My Cocktail Interview results:\n"+t).then(()=>{
+      e.target.textContent = "Copied! ✓"; setTimeout(()=>e.target.textContent="Copy my result", 2000);
+    });
+  };
+}
+
+render();
+/* menu v2 — 88 drinks */
+</script>
+</body>
+</html>
